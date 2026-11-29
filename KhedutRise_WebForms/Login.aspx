@@ -117,7 +117,7 @@
                     <!-- Footer Links -->
                     <div class="text-center mt-auto pt-3 border-top small">
                         <span class="text-muted"><span data-en="Don't have an account yet? " data-gu="હજી ખાતું નથી? ">Don't have an account yet? </span></span>
-                        <a href="SelectRole.aspx" class="fw-bold text-decoration-none" style="color: #0b6028;">
+                        <a href="<%= GetRegisterRedirectUrl() %>" class="fw-bold text-decoration-none" style="color: #0b6028;">
                             Register as Farmer, Buyer or Operator &rarr;
                         </a>
                     </div>

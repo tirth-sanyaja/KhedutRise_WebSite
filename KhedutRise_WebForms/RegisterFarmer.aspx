@@ -24,7 +24,7 @@
             <div class="col-lg-8 col-md-7">
                 <div class="card p-4 p-md-5 border rounded-3 shadow-none h-100" style="border-color: #e2e8f0 !important; background: #ffffff;">
                     <div class="mb-4">
-                        <small class="text-muted fw-bold" style="font-size: 0.75rem; letter-spacing: 0.5px;">STEP 1 OF 1 • PROFILE CREATION</small>
+                        <small class="text-muted fw-bold" style="font-size: 0.75rem; letter-spacing: 0.5px;">STEP 1 OF 2 • PROFILE CREATION</small>
                         <h3 class="fw-bold mt-1 text-dark" style="font-size: 1.85rem;">Create Your Farmer Account</h3>
                         <p class="small text-muted mb-0">Please fill in your authentic farming details. All fields marked with <span class="required-mark">*</span> are required.</p>
                     </div>
@@ -130,7 +130,7 @@
                                     </div>
                                     <div class="col-md-4">
                                         <asp:Button ID="btnSendRegOtp" runat="server" Text="Send OTP" CssClass="btn w-100 fw-bold"
-                                            OnClick="btnSendRegOtp_Click" ValidationGroup="EmailVerify" CausesValidation="true"
+                                            OnClick="btnSendRegOtp_Click" CausesValidation="false"
                                             style="background-color:#0b6028; color:#fff; border:none; border-radius:6px; height:38px;" />
                                     </div>
                                 </div>
@@ -174,7 +174,7 @@
                         <!-- Already have account -->
                         <div class="col-12 text-center pt-2">
                             <span class="small text-muted">Already registered? </span>
-                            <a href="Login.aspx" class="small fw-bold text-decoration-none" style="color: #0b6028;">Sign In to your account</a>
+                            <a href="<%= GetLoginRedirectUrl() %>" class="small fw-bold text-decoration-none" style="color: #0b6028;">Sign In to your account</a>
                         </div>
                     </div>
                 </div>

@@ -26,7 +26,55 @@ namespace KhedutRise
         private const string FooterTagline  = "Growing Together, Building a Smarter Agricultural Future.";
         private const string SupportEmail   = "support@khedutrise.com";
         private const string SupportPhone   = "+91 93161 55342";
-        private const string WebsiteUrl     = "https://khedutrise.com";
+
+        /// <summary>
+        /// Dynamically resolves the active application root URL (e.g. http://localhost:52831 or production host)
+        /// so email CTA links always point to the real running portal instead of a dead placeholder domain.
+        /// </summary>
+        public static string GetAppBaseUrl()
+        {
+            try
+            {
+                string configured = ConfigurationManager.AppSettings["AppBaseUrl"];
+                if (!string.IsNullOrWhiteSpace(configured))
+                {
+                    return configured.Trim().TrimEnd('/');
+                }
+
+                HttpContext ctx = HttpContext.Current;
+                if (ctx != null && ctx.Request != null && ctx.Request.Url != null)
+                {
+                    string authority = ctx.Request.Url.GetLeftPart(UriPartial.Authority);
+                    string appPath = ctx.Request.ApplicationPath ?? "/";
+                    if (!appPath.StartsWith("/")) appPath = "/" + appPath;
+                    appPath = appPath.TrimEnd('/');
+                    return authority + appPath;
+                }
+            }
+            catch { }
+
+            return "http://localhost";
+        }
+
+        public static string BuildAppUrl(string relativePage = "Default.aspx")
+        {
+            string baseUrl = GetAppBaseUrl();
+            string cleanRel = (relativePage ?? "Default.aspx").TrimStart('~', '/');
+            if (string.IsNullOrEmpty(cleanRel)) cleanRel = "Default.aspx";
+            return baseUrl + "/" + cleanRel;
+        }
+
+        public static string GetRoleDashboardPath(string userRole)
+        {
+            switch ((userRole ?? "").Trim())
+            {
+                case "Farmer":   return "FarmerDashboard.aspx";
+                case "Buyer":    return "BuyerDashboard.aspx";
+                case "Operator": return "TractorRentals.aspx";
+                case "Admin":    return "AdminDashboard.aspx";
+                default:         return "Default.aspx";
+            }
+        }
 
         // =====================================================================
         // 1. PRIMARY OTP VERIFICATION EMAIL
@@ -50,6 +98,8 @@ namespace KhedutRise
             string safeName = string.IsNullOrWhiteSpace(recipientName) ? "Valued Agriculturist" : recipientName.Trim();
             string subject  = "KhedutRise - Your Verification OTP Code";
 
+            string portalUrl = BuildAppUrl("Default.aspx");
+
             // Plain-text alternative
             string plainText = string.Format(
 @"KhedutRise - {0}
@@ -72,10 +122,10 @@ SECURITY ADVISORY:
 - If you did not request this verification code, you can safely ignore this email.
 
 Growing Together, Building a Smarter Agricultural Future.
-Website: {4}
+Portal: {4}
 Support: {5} | {6}
 Copyright (C) {7} KhedutRise. All Rights Reserved.
-", Tagline, safeName, otp, expiryMinutes, WebsiteUrl, SupportEmail, SupportPhone, DateTime.Now.Year);
+", Tagline, safeName, otp, expiryMinutes, portalUrl, SupportEmail, SupportPhone, DateTime.Now.Year);
 
             // HTML Body
             string htmlContent = BuildOtpEmailContent(safeName, otp, expiryMinutes, purpose);
@@ -92,12 +142,64 @@ Copyright (C) {7} KhedutRise. All Rights Reserved.
         }
 
         // =====================================================================
-        // 2. WELCOME / REGISTRATION CONFIRMATION EMAIL
+        // 2. ROLE-TAILORED WELCOME / ACCOUNT ACTIVATION CONFIRMATION EMAIL
         // =====================================================================
         public static bool SendWelcomeEmail(string toEmail, string fullName, string userRole, out string errorMessage)
         {
-            string safeName = string.IsNullOrWhiteSpace(fullName) ? "Valued Member" : fullName.Trim();
-            string subject  = string.Format("Welcome to KhedutRise, {0}! Your {1} Account is Active", safeName, userRole);
+            string safeName     = string.IsNullOrWhiteSpace(fullName) ? "Valued Member" : fullName.Trim();
+            string cleanRole    = string.IsNullOrWhiteSpace(userRole) ? "Member" : userRole.Trim();
+            string dashboardUrl = BuildAppUrl(GetRoleDashboardPath(cleanRole));
+            string subject      = string.Format("Welcome to KhedutRise, {0}! Your {1} Account is Active", safeName, cleanRole);
+
+            string roleIntro;
+            string[] roleFeatures;
+            string ctaLabel;
+
+            if (cleanRole.Equals("Buyer", StringComparison.OrdinalIgnoreCase))
+            {
+                roleIntro = "Your <strong>Buyer &amp; Wholesale Trader</strong> workspace is verified and ready. You can now source certified produce directly from verified Gujarat farmers.";
+                roleFeatures = new string[]
+                {
+                    "<strong>Browse Direct Crop Listings:</strong> Filter Cotton, Groundnut, Wheat, and Spices directly from verified farm plots.",
+                    "<strong>Live APMC Mandi Index:</strong> Compare real-time market yard prices across Gujarat before placing wholesale orders.",
+                    "<strong>Escrow-Protected Ordering:</strong> Funds stay protected in escrow until harvest dispatch and quality inspection.",
+                    "<strong>Real-Time Order Tracking:</strong> Monitor shipment milestones and save preferred harvests to your wishlist."
+                };
+                ctaLabel = "Open Buyer Dashboard";
+            }
+            else if (cleanRole.Equals("Operator", StringComparison.OrdinalIgnoreCase))
+            {
+                roleIntro = "Your <strong>Machinery &amp; Tractor Operator</strong> account is verified and active. Connect with nearby farmers looking for timely field operations.";
+                roleFeatures = new string[]
+                {
+                    "<strong>Tractors &amp; Attachments Portal:</strong> Showcase your tractors, rotavators, seed drills, and harvesters with clear hourly rates.",
+                    "<strong>Manage Rental Bookings:</strong> Review and track active farmer machinery reservations in one place.",
+                    "<strong>Agri Field Services:</strong> Coordinate local village service coverage across Gujarat districts.",
+                    "<strong>Transparent Earnings Log:</strong> Track confirmed rental fees and completed service hours reliably."
+                };
+                ctaLabel = "Open Operator Portal";
+            }
+            else
+            {
+                roleIntro = "Your <strong>Verified Farmer</strong> account is active. Everything you need for farm management, direct crop selling, and equipment booking is now unlocked.";
+                roleFeatures = new string[]
+                {
+                    "<strong>Farm &amp; Crop Management:</strong> Record your farm plots, soil details, irrigation source, and sowing cycles.",
+                    "<strong>Sell Harvest Directly:</strong> Publish your crops straight to verified wholesale buyers with zero middleman commission.",
+                    "<strong>Live APMC Mandi &amp; Weather:</strong> Check daily Gujarat yard rates and hyper-local agronomic advisories.",
+                    "<strong>Tractor &amp; Agri Services:</strong> Book nearby high-HP tractors, harvesters, and soil lab visits on demand."
+                };
+                ctaLabel = "Open Farmer Dashboard";
+            }
+
+            string featureListPlain = "";
+            string featureListHtml  = "";
+            foreach (string item in roleFeatures)
+            {
+                featureListHtml += "<li style='margin-bottom:6px;'>" + item + "</li>";
+                string plainItem = System.Text.RegularExpressions.Regex.Replace(item, "<[^>]+>", "");
+                featureListPlain += "- " + HttpUtility.HtmlDecode(plainItem) + "\r\n";
+            }
 
             string plainText = string.Format(
 @"Welcome to KhedutRise!
@@ -105,49 +207,62 @@ Copyright (C) {7} KhedutRise. All Rights Reserved.
 
 Hello {0},
 
-Congratulations! Your KhedutRise {1} account has been successfully verified and activated.
+Congratulations! Your KhedutRise {1} account has been verified and activated.
 
-You now have full access to:
-- Direct Mandi & APMC Price Transparency
-- Direct Buyer-Farmer Harvest Trade
-- Peer-to-Peer Tractor & Agricultural Equipment Rentals
-- Escrow Payment Protection
+Account Details:
+- Name: {0}
+- Selected Role: {1}
+- Registered Email: {2}
+- Status: Verified & Active
 
-Access your dashboard: {2}
+What You Can Do Next:
+{3}
+Access your {1} workspace: {4}
 
-Support: {3} | {4}
-Copyright (C) {5} KhedutRise. All Rights Reserved.
-", safeName, userRole, WebsiteUrl, SupportEmail, SupportPhone, DateTime.Now.Year);
+Support: {5} | {6}
+Copyright (C) {7} KhedutRise. All Rights Reserved.
+", safeName, cleanRole, toEmail, featureListPlain, dashboardUrl, SupportEmail, SupportPhone, DateTime.Now.Year);
 
             string content = string.Format(@"
-<h2 style='margin:0 0 16px;color:#0f172a;font-size:22px;font-weight:700;'>Welcome to KhedutRise!</h2>
-<p style='margin:0 0 16px;color:#334155;font-size:15px;line-height:1.6;'>
-  Hello <strong>{0}</strong>,
-</p>
-<p style='margin:0 0 20px;color:#334155;font-size:15px;line-height:1.6;'>
-  Congratulations! Your <strong>{1}</strong> account has been successfully verified and is now fully active. We are thrilled to welcome you to Gujarat's leading agricultural commerce platform.
+<h2 style='margin:0 0 14px;color:#0f172a;font-size:22px;font-weight:700;'>Welcome to KhedutRise, {0}!</h2>
+<p style='margin:0 0 14px;color:#334155;font-size:15px;line-height:1.6;'>
+  Congratulations! {1}
 </p>
 
-<!-- Feature Box -->
-<div style='background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:20px;margin:24px 0;'>
-  <h3 style='margin:0 0 12px;color:#0b6028;font-size:16px;font-weight:700;'>What You Can Do Next:</h3>
-  <ul style='margin:0;padding-left:20px;color:#1e293b;font-size:14px;line-height:1.8;'>
-    <li><strong>Explore Live Mandi Rates:</strong> Real-time APMC commodity price updates across 33 districts.</li>
-    <li><strong>Direct Harvest Trade:</strong> Connect directly with verified buyers without middlemen cuts.</li>
-    <li><strong>Machinery & Tractor Rentals:</strong> Rent equipment on-demand at fair hourly rates.</li>
-    <li><strong>Secure Escrow Checkout:</strong> Guaranteed safe transactions for both farmers and buyers.</li>
+<!-- Account Summary -->
+<div style='background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:16px 20px;margin:18px 0;'>
+  <table role='presentation' width='100%' cellpadding='4' cellspacing='0' border='0' style='font-size:13.5px;color:#334155;'>
+    <tr><td style='color:#64748b;width:130px;'><strong>Account Holder:</strong></td><td style='color:#0f172a;font-weight:600;'>{0}</td></tr>
+    <tr><td style='color:#64748b;'><strong>Selected Role:</strong></td><td><span style='display:inline-block;background:#dcfce7;color:#0b6028;font-weight:700;padding:2px 10px;border-radius:12px;font-size:12px;'>{2}</span></td></tr>
+    <tr><td style='color:#64748b;'><strong>Verified Email:</strong></td><td style='color:#0f172a;'>{3}</td></tr>
+    <tr><td style='color:#64748b;'><strong>Account Status:</strong></td><td style='color:#15803d;font-weight:700;'>Verified &amp; Active</td></tr>
+  </table>
+</div>
+
+<!-- Role-Specific Feature Box -->
+<div style='background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:20px;margin:20px 0;'>
+  <h3 style='margin:0 0 12px;color:#0b6028;font-size:16px;font-weight:700;'>What You Can Do Next ({2}):</h3>
+  <ul style='margin:0;padding-left:20px;color:#1e293b;font-size:14px;line-height:1.7;'>
+    {4}
   </ul>
 </div>
 
 <!-- CTA Button -->
-<div style='text-align:center;margin:30px 0;'>
-  <a href='{2}' style='display:inline-block;background-color:#0b6028;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:14px 36px;border-radius:8px;box-shadow:0 3px 6px rgba(11,96,40,0.25);'>
-    Access Your Dashboard &rarr;
+<div style='text-align:center;margin:28px 0 16px;'>
+  <a href='{5}' style='display:inline-block;background-color:#0b6028;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:14px 34px;border-radius:8px;box-shadow:0 3px 6px rgba(11,96,40,0.25);'>
+    {6} &rarr;
   </a>
 </div>
-", HttpUtility.HtmlEncode(safeName), HttpUtility.HtmlEncode(userRole), WebsiteUrl);
+",
+                HttpUtility.HtmlEncode(safeName),
+                roleIntro,
+                HttpUtility.HtmlEncode(cleanRole),
+                HttpUtility.HtmlEncode(toEmail),
+                featureListHtml,
+                HttpUtility.HtmlAttributeEncode(dashboardUrl),
+                HttpUtility.HtmlEncode(ctaLabel));
 
-            string fullHtml = WrapInBrandedLayout("Account Activated", content);
+            string fullHtml = WrapInBrandedLayout(cleanRole + " Account Activated", content);
             return SendBrandedEmail(toEmail, subject, plainText, fullHtml, out errorMessage);
         }
 
@@ -264,6 +379,11 @@ Copyright (C) {5} KhedutRise. All Rights Reserved.
             out string errorMessage)
         {
             string safeName = string.IsNullOrWhiteSpace(fullName) ? "Valued Member" : fullName.Trim();
+            string resolvedActionUrl = string.IsNullOrEmpty(actionBtnUrl)
+                ? ""
+                : (actionBtnUrl.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? actionBtnUrl : BuildAppUrl(actionBtnUrl));
+            string portalUrl = BuildAppUrl("Default.aspx");
+            string plainBody = System.Text.RegularExpressions.Regex.Replace(messageBody ?? "", "<[^>]+>", "");
 
             string plainText = string.Format(
 @"KhedutRise - {0}
@@ -275,19 +395,19 @@ Hello {1},
 
 {3}
 
-Website: {4}
+Portal: {4}
 Support: {5}
 Copyright (C) {6} KhedutRise. All Rights Reserved.
-", messageTitle, safeName, messageBody, actionBtnUrl, WebsiteUrl, SupportEmail, DateTime.Now.Year);
+", messageTitle, safeName, HttpUtility.HtmlDecode(plainBody), resolvedActionUrl, portalUrl, SupportEmail, DateTime.Now.Year);
 
-            string btnHtml = string.IsNullOrEmpty(actionBtnText) || string.IsNullOrEmpty(actionBtnUrl)
+            string btnHtml = string.IsNullOrEmpty(actionBtnText) || string.IsNullOrEmpty(resolvedActionUrl)
                 ? ""
                 : string.Format(@"
 <div style='text-align:center;margin:28px 0;'>
   <a href='{0}' style='display:inline-block;background-color:#0b6028;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 32px;border-radius:8px;'>
     {1} &rarr;
   </a>
-</div>", actionBtnUrl, HttpUtility.HtmlEncode(actionBtnText));
+</div>", HttpUtility.HtmlAttributeEncode(resolvedActionUrl), HttpUtility.HtmlEncode(actionBtnText));
 
             string content = string.Format(@"
 <h2 style='margin:0 0 16px;color:#0f172a;font-size:22px;font-weight:700;'>{0}</h2>
@@ -524,7 +644,7 @@ Copyright (C) {6} KhedutRise. All Rights Reserved.
 
               <!-- Links & Contact -->
               <p style='margin:0 0 10px;color:#475569;font-size:12px;line-height:1.6;'>
-                <a href='{4}' style='color:#0b6028;text-decoration:none;font-weight:600;'>Visit Official Website</a> &bull;
+                <a href='{4}' style='color:#0b6028;text-decoration:none;font-weight:600;'>Open KhedutRise Portal</a> &bull;
                 <a href='mailto:{5}' style='color:#0b6028;text-decoration:none;font-weight:600;'>{5}</a> &bull;
                 <span style='color:#64748b;'>{6}</span>
               </p>
@@ -547,7 +667,7 @@ Copyright (C) {6} KhedutRise. All Rights Reserved.
                 Tagline,
                 innerContentHtml,
                 FooterTagline,
-                WebsiteUrl,
+                BuildAppUrl("Default.aspx"),
                 SupportEmail,
                 SupportPhone,
                 DateTime.Now.Year);

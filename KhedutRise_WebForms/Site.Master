@@ -1,4 +1,4 @@
-<%@ Master Language="C#" AutoEventWireup="true" CodeFile="Site.Master.cs" Inherits="KhedutRise.Site" %>
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeFile="Site.Master.cs" Inherits="KhedutRise.Site" %>
 <!DOCTYPE html>
 <html lang="en">
 <head runat="server">
@@ -128,8 +128,16 @@
             list-style: none;
             margin: 0 auto; /* Keeps the navigation fields perfectly centered */
             padding: 0;
-            gap: 2rem;      /* Even spacing between each navigation field */
+            gap: 1.65rem;   /* Balanced spacing across viewports */
             flex-wrap: nowrap;
+        }
+        @media (max-width: 1280px) {
+            .kr-nav-list {
+                gap: 1.05rem;
+            }
+            .kr-nav-link {
+                font-size: 0.9rem;
+            }
         }
         .kr-nav-link {
             color: #374151;
@@ -660,8 +668,12 @@ footer {
                     <!-- Centered Role-Aware Navigation Bar -->
                     <asp:PlaceHolder ID="phNavLinks" runat="server"></asp:PlaceHolder>
 
-                    <!-- User Actions: Authentication and Profile Access -->
+                    <!-- User Actions: Language Switcher, Authentication and Profile Access -->
                     <div class="kr-nav-right">
+                        <div class="kr-lang-toggle" id="krLangToggle" role="group" aria-label="Language switcher">
+                            <button class="kr-lang-btn active" id="btnLangEn" onclick="krSetLang('en')" type="button" title="Switch to English">EN</button>
+                            <button class="kr-lang-btn" id="btnLangGu" onclick="krSetLang('gu')" type="button" title="ગુજરાતીમાં બદલો">ગુ</button>
+                        </div>
                         <asp:PlaceHolder ID="phNavAuth" runat="server"></asp:PlaceHolder>
                         <asp:PlaceHolder ID="phUserIcons" runat="server"></asp:PlaceHolder>
                     </div>
@@ -772,7 +784,7 @@ footer {
                     return;
                 }
 
-                var text = (target.innerText || target.value || target.getAttribute('title') || '').trim().toLowerCase();
+                var text = (window.krGetOriginalEnglish ? window.krGetOriginalEnglish(target) : (target.innerText || target.value || target.getAttribute('title') || '')).trim().toLowerCase();
                 var href = (target.getAttribute('href') || '').toLowerCase();
 
                 var isAction = false;
@@ -787,48 +799,13 @@ footer {
                 if (isAction) {
                     e.preventDefault();
                     e.stopPropagation();
-                    window.location.href = 'SelectRole.aspx?msg=register_required';
+                    var ret = window.location.pathname.split('/').pop() + window.location.search;
+                    window.location.href = 'SelectRole.aspx?msg=register_required' + (ret ? '&returnUrl=' + encodeURIComponent(ret) : '');
                 }
             }, true);
         })();
     </script>
-    <!-- KhedutRise Bilingual Language Toggle (EN / Gujarati) -->
-    <script>
-        (function() {
-            // Apply translations on every page using data-en and data-gu attributes
-            function krApplyLang(lang) {
-                document.querySelectorAll('[data-en]').forEach(function(el) {
-                    var txt = el.getAttribute('data-' + lang) || el.getAttribute('data-en');
-                    if (el.tagName === 'INPUT' && (el.type === 'submit' || el.type === 'button')) {
-                        el.value = txt;
-                    } else if (el.tagName === 'INPUT' && el.placeholder !== undefined && el.hasAttribute('data-ph-' + lang)) {
-                        el.placeholder = el.getAttribute('data-ph-' + lang) || el.getAttribute('data-ph-en') || el.placeholder;
-                    } else {
-                        el.textContent = txt;
-                    }
-                });
-                // Update toggle button active states
-                var btnEn = document.getElementById('btnLangEn');
-                var btnGu = document.getElementById('btnLangGu');
-                if (btnEn && btnGu) {
-                    btnEn.classList.toggle('active', lang === 'en');
-                    btnGu.classList.toggle('active', lang === 'gu');
-                }
-                // Store preference
-                try { localStorage.setItem('krLang', lang); } catch(e) {}
-            }
-
-            window.krSetLang = function(lang) {
-                krApplyLang(lang);
-            };
-
-            // Auto-apply saved language on every page load
-            document.addEventListener('DOMContentLoaded', function() {
-                var saved = 'en';
-                try { saved = localStorage.getItem('krLang') || 'en'; } catch(e) {}
-                krApplyLang(saved);
-            });
-        })();
-    </script>
+    <!-- KhedutRise Site-Wide Bilingual Language Engine (EN / Gujarati) -->
+    <script src='<%= ResolveUrl("~/Scripts/kr-i18n.js?v=20261129") %>'></script>
 </body>
 </html>

@@ -26,12 +26,15 @@ namespace KhedutRise
         // Send genuine OTP to the entered email address via SMTP (inline flow)
         protected void btnSendRegOtp_Click(object sender, EventArgs e)
         {
-            Page.Validate("EmailVerify");
-            if (!Page.IsValid) return;
-
             string email = (txtRegEmail.Text ?? "").Trim().ToLower();
             string rawMobile = (txtMobile.Text ?? "").Trim();
             string cleanMob = EmailOtpService.CleanMobile(rawMobile);
+
+            if (string.IsNullOrWhiteSpace(email) || !Regex.IsMatch(email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
+            {
+                ShowError("Please enter a valid email address before sending OTP.");
+                return;
+            }
 
             // 1. Check if email is already registered
             var dtEmail = DbHelper.ExecuteQuery(
@@ -66,6 +69,7 @@ namespace KhedutRise
                 pnlOtpVerify.Visible     = true;
                 pnlEmailVerified.Visible = false;
                 hfEmailVerified.Value    = "0";
+                ViewState["VerifiedRegEmail"] = null;
                 lblOtpInfo.Text = string.Format(
                     "<div class='alert alert-success py-2 px-3 mb-2 small fw-bold'>" +
                     "<i class='bi bi-envelope-check-fill me-1 text-success'></i> Verification OTP has been dispatched to {0}! " +
@@ -98,12 +102,14 @@ namespace KhedutRise
 
             if (result.Success)
             {
-                hfEmailVerified.Value    = "1";
-                pnlOtpVerify.Visible     = false;
-                pnlEmailVerified.Visible = true;
-                lblRegMsg.Text           = string.Empty;
+                hfEmailVerified.Value         = "1";
+                ViewState["VerifiedRegEmail"] = email;
+                pnlOtpVerify.Visible          = false;
+                pnlEmailVerified.Visible      = true;
+                lblRegMsg.Text                = string.Empty;
 
-                // Mark verified
+                // Lock verified email so user cannot swap it before submitting
+                txtRegEmail.ReadOnly  = true;
                 btnSendRegOtp.Enabled = false;
             }
             else
@@ -193,9 +199,16 @@ namespace KhedutRise
 
             string specificField = crop + " (" + area + " Acres)";
             string passHash = SecurityHelper.HashPassword(password);
+            string verifiedEmail = ViewState["VerifiedRegEmail"] as string ?? "";
+            bool isInlineVerified = hfEmailVerified.Value == "1" && string.Equals(verifiedEmail, email, StringComparison.OrdinalIgnoreCase);
 
-            // If user has not yet verified their email inline, dispatch OTP and redirect to dedicated VerifyOtp page
-            if (hfEmailVerified.Value != "1")
+            string returnUrl = Request.QueryString["returnUrl"];
+            string retParam = EmailOtpService.IsSafeLocalReturnUrl(returnUrl)
+                ? "&returnUrl=" + Server.UrlEncode(returnUrl)
+                : "";
+
+            // If user has not yet verified their email inline, reuse recent active OTP or dispatch a new one and go to VerifyOtp page
+            if (!isInlineVerified)
             {
                 PendingRegistration pending = new PendingRegistration
                 {
@@ -209,23 +222,27 @@ namespace KhedutRise
                 };
 
                 string payload = pending.Serialize();
+                int existingCooldown;
 
-                OtpRequestResult otpRes = EmailOtpService.GenerateAndSendEmailOtp(
-                    email, 
-                    "REGISTER", 
-                    Request.UserHostAddress, 
-                    fullName, 
-                    payload);
-
-                if (!otpRes.Success)
+                if (!EmailOtpService.HasRecentActiveOtp(email, "REGISTER", out existingCooldown, payload))
                 {
-                    ShowError(otpRes.Message);
-                    return;
+                    OtpRequestResult otpRes = EmailOtpService.GenerateAndSendEmailOtp(
+                        email, 
+                        "REGISTER", 
+                        Request.UserHostAddress, 
+                        fullName, 
+                        payload);
+
+                    if (!otpRes.Success)
+                    {
+                        ShowError(otpRes.Message);
+                        return;
+                    }
                 }
 
                 Session["PendingRegistration"] = pending;
 
-                Response.Redirect("VerifyOtp.aspx?purpose=REGISTER&email=" + Server.UrlEncode(email) + "&role=Farmer");
+                Response.Redirect("VerifyOtp.aspx?purpose=REGISTER&email=" + Server.UrlEncode(email) + "&role=Farmer" + retParam);
                 return;
             }
 
@@ -258,7 +275,7 @@ namespace KhedutRise
                 Session["UserMobile"] = mobile;
                 Session["UserEmail"]  = email;
 
-                // Send welcome email
+                // Send role-specific Welcome Confirmation Email
                 try
                 {
                     string welcomeErr;
@@ -266,9 +283,11 @@ namespace KhedutRise
                 }
                 catch { }
 
+                string targetUrl = EmailOtpService.IsSafeLocalReturnUrl(returnUrl) ? returnUrl : "FarmerDashboard.aspx";
+                btnSubmitFarmer.Enabled = false;
                 lblRegMsg.Text     = "Farmer account created and verified successfully! Redirecting to your dashboard...";
                 lblRegMsg.CssClass = "alert alert-success d-block p-2 text-center small mb-3";
-                Response.AddHeader("REFRESH", "1;URL=FarmerDashboard.aspx");
+                Response.AddHeader("REFRESH", "2;URL=" + targetUrl);
             }
             catch (Exception ex)
             {
@@ -277,6 +296,16 @@ namespace KhedutRise
                 else
                     ShowError("Registration failed: " + ex.Message);
             }
+        }
+
+        protected string GetLoginRedirectUrl()
+        {
+            string returnUrl = Request.QueryString["returnUrl"];
+            if (EmailOtpService.IsSafeLocalReturnUrl(returnUrl))
+            {
+                return "Login.aspx?returnUrl=" + Server.UrlEncode(returnUrl);
+            }
+            return "Login.aspx";
         }
 
         private void ShowError(string msg)

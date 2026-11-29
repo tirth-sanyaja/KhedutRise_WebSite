@@ -31,6 +31,14 @@ namespace KhedutRise
                         "<div><strong>Password Updated!</strong> Your password has been successfully updated. Please login with your new password.</div>" +
                         "</div>";
                 }
+                else if (msg == "logged_out")
+                {
+                    lblLoginMsg.Text = 
+                        "<div class='alert alert-info d-flex align-items-center mb-3 p-3 rounded-3 shadow-sm'>" +
+                        "<i class='bi bi-check-circle-fill fs-5 me-2 flex-shrink-0 text-info'></i>" +
+                        "<div>You have been signed out safely.</div>" +
+                        "</div>";
+                }
 
                 // Check authorization error alerts
                 string error = Request.QueryString["error"];
@@ -132,14 +140,17 @@ namespace KhedutRise
             {
                 string userEmail = user["Email"] != DBNull.Value ? user["Email"].ToString().Trim() : emailInput;
                 string userRole  = user["UserRole"] != DBNull.Value ? user["UserRole"].ToString().Trim() : "Farmer";
+                string retParam  = EmailOtpService.IsSafeLocalReturnUrl(Request.QueryString["returnUrl"])
+                    ? "&returnUrl=" + Server.UrlEncode(Request.QueryString["returnUrl"])
+                    : "";
 
                 lblLoginMsg.Text = string.Format(
                     "<div class='alert alert-warning mb-3 p-3 rounded-3 shadow-sm'>" +
                     "<div class='fw-bold mb-1'><i class='bi bi-envelope-exclamation me-1'></i> Email Not Verified</div>" +
                     "<div class='small text-muted mb-2'>Your email is not verified yet. Please complete verification to continue.</div>" +
-                    "<a href='VerifyOtp.aspx?purpose=REGISTER&email={0}&role={1}' class='btn btn-sm btn-warning fw-bold px-3 py-1 text-dark'>" +
+                    "<a href='VerifyOtp.aspx?purpose=ACTIVATE&email={0}&role={1}{2}' class='btn btn-sm btn-warning fw-bold px-3 py-1 text-dark'>" +
                     "Verify Email Now &rarr;</a></div>",
-                    Server.UrlEncode(userEmail), Server.UrlEncode(userRole));
+                    Server.UrlEncode(userEmail), Server.UrlEncode(userRole), retParam);
                 lblLoginMsg.CssClass = "d-block mb-3";
                 return;
             }
@@ -177,10 +188,7 @@ namespace KhedutRise
 
             // 7. Route based on returnUrl or UserRole
             string returnUrl = Request.QueryString["returnUrl"];
-            if (!string.IsNullOrEmpty(returnUrl) && 
-                !returnUrl.Contains("Login.aspx") && 
-                !returnUrl.Contains("VerifyOtp.aspx") && 
-                !returnUrl.Contains("ForgotPassword.aspx"))
+            if (EmailOtpService.IsSafeLocalReturnUrl(returnUrl))
             {
                 Response.Redirect(returnUrl);
                 return;
@@ -188,6 +196,16 @@ namespace KhedutRise
 
             // Role-based Dashboard redirection
             RedirectToRoleDashboard(role);
+        }
+
+        protected string GetRegisterRedirectUrl()
+        {
+            string returnUrl = Request.QueryString["returnUrl"];
+            if (EmailOtpService.IsSafeLocalReturnUrl(returnUrl))
+            {
+                return "SelectRole.aspx?returnUrl=" + Server.UrlEncode(returnUrl);
+            }
+            return "SelectRole.aspx";
         }
 
         private void RedirectToRoleDashboard(string role)

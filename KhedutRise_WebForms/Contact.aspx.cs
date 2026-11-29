@@ -73,7 +73,7 @@ namespace KhedutRise
                         "We Have Received Your Inquiry",
                         "Thank you for contacting KhedutRise Support. Your message regarding <strong>" + System.Web.HttpUtility.HtmlEncode(category) + "</strong> has been received and logged in our system. Our support team will review your inquiry and get in touch with you shortly.",
                         "Visit KhedutRise Portal",
-                        "https://khedutrise.com",
+                        EmailService.BuildAppUrl("Default.aspx"),
                         out emailErr);
                 }
                 catch { }

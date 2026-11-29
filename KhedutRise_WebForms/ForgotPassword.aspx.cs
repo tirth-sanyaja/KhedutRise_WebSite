@@ -15,6 +15,17 @@ namespace KhedutRise
                 pnlRequestOtp.Visible     = true;
                 pnlVerifyAndReset.Visible = false;
             }
+            else
+            {
+                if (!string.IsNullOrEmpty(txtNewPassword.Text))
+                {
+                    txtNewPassword.Attributes["value"] = txtNewPassword.Text;
+                }
+                if (!string.IsNullOrEmpty(txtConfirmPassword.Text))
+                {
+                    txtConfirmPassword.Attributes["value"] = txtConfirmPassword.Text;
+                }
+            }
         }
 
         // STEP 1: Handle Password Reset Request & Dispatch Branded Email OTP

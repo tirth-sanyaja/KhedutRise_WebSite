@@ -133,7 +133,7 @@ namespace KhedutRise
                                 "Your Crop Listing is Now Live on Marketplace",
                                 "Your harvest listing for <strong>" + System.Web.HttpUtility.HtmlEncode(name) + "</strong> (" + qty.ToString("0.##") + " Quintal @ ₹" + price.ToString("N0") + "/Quintal) has been published and is now visible to verified buyers.",
                                 "View on Marketplace",
-                                "https://khedutrise.com/ProductDetails.aspx?id=" + newProductId,
+                                EmailService.BuildAppUrl("ProductDetails.aspx?id=" + newProductId),
                                 out emailErr);
                         }
                         catch { }

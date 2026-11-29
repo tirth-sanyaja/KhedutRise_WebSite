@@ -157,7 +157,7 @@ namespace KhedutRise
                             "Your Machinery Booking Is Confirmed",
                             "Your agricultural machinery rental <strong>" + bookingId + "</strong> for <strong>" + System.Web.HttpUtility.HtmlEncode(litModelName.Text) + "</strong> (" + hours + " hours) with provider <strong>" + System.Web.HttpUtility.HtmlEncode(provider) + "</strong> has been scheduled and confirmed. Delivery address: " + System.Web.HttpUtility.HtmlEncode(address) + ".",
                             "View My Bookings",
-                            "https://khedutrise.com/MyBookings.aspx",
+                            EmailService.BuildAppUrl("MyBookings.aspx"),
                             out emailErr);
                     }
                     catch { }

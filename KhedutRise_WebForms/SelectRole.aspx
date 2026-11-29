@@ -6,7 +6,7 @@
         <% if (Request.QueryString["msg"] == "register_required") { %>
         <div class="alert alert-warning alert-dismissible fade show text-center border-0 shadow-sm mb-4 mx-auto" role="alert" style="max-width: 900px; background-color: #fffbeb; color: #92400e; border-left: 5px solid #f59e0b !important;">
             <i class="bi bi-person-check-fill me-2 fs-5"></i>
-            <strong>Account Required:</strong> Please select your role or register below to proceed with purchase, booking, or services.
+            <strong>Account Required:</strong> Please select your role below to register, or <a href="<%= GetLoginUrl() %>" class="fw-bold text-dark text-decoration-underline">Sign In to your existing account</a> to proceed.
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
         <% } %>
@@ -29,7 +29,7 @@
                         <li class="fw-bold text-dark">• Land Listings & Tractor Bookings</li>
                     </ul>
                     <div class="mt-auto">
-                        <a href="RegisterFarmer.aspx" class="btn w-100 py-2 fw-bold text-white shadow-sm" style="background-color: #0b6028; border-radius: 6px; font-size: 0.95rem;"><span data-en="Register as Farmer" data-gu="ખેડૂત તરીકે નોંધો">Register as Farmer</span></a>
+                        <a href="<%= GetRoleRegisterUrl("RegisterFarmer.aspx") %>" class="btn w-100 py-2 fw-bold text-white shadow-sm" style="background-color: #0b6028; border-radius: 6px; font-size: 0.95rem;"><span data-en="Register as Farmer" data-gu="ખેડૂત તરીકે નોંધો">Register as Farmer</span></a>
                     </div>
                 </div>
             </div>
@@ -46,7 +46,7 @@
                         <li class="fw-bold text-dark">• Direct Farmers Chat Integration</li>
                     </ul>
                     <div class="mt-auto">
-                        <a href="RegisterBuyer.aspx" class="btn w-100 py-2 fw-bold text-white shadow-sm" style="background-color: #0b6028; border-radius: 6px; font-size: 0.95rem;"><span data-en="Register as Buyer" data-gu="ખરીદ તરીકે નોંધો">Register as Buyer</span></a>
+                        <a href="<%= GetRoleRegisterUrl("RegisterBuyer.aspx") %>" class="btn w-100 py-2 fw-bold text-white shadow-sm" style="background-color: #0b6028; border-radius: 6px; font-size: 0.95rem;"><span data-en="Register as Buyer" data-gu="ખરીદ તરીકે નોંધો">Register as Buyer</span></a>
                     </div>
                 </div>
             </div>
@@ -63,10 +63,15 @@
                         <li class="fw-bold text-dark">• Verified Payouts & Earnings Log</li>
                     </ul>
                     <div class="mt-auto">
-                        <a href="RegisterOperator.aspx" class="btn w-100 py-2 fw-bold text-white shadow-sm" style="background-color: #ff0000; border-radius: 6px; font-size: 0.95rem;"><span data-en="Register as Operator" data-gu="ઓપરેટર તરીકે નોંધો">Register as Operator</span></a>
+                        <a href="<%= GetRoleRegisterUrl("RegisterOperator.aspx") %>" class="btn w-100 py-2 fw-bold text-white shadow-sm" style="background-color: #ff0000; border-radius: 6px; font-size: 0.95rem;"><span data-en="Register as Operator" data-gu="ઓપરેટર તરીકે નોંધો">Register as Operator</span></a>
                     </div>
                 </div>
             </div>
+        </div>
+
+        <div class="text-center mt-5 pt-3 border-top">
+            <span class="text-muted">Already have a KhedutRise account? </span>
+            <a href="<%= GetLoginUrl() %>" class="fw-bold text-decoration-none" style="color: #0b6028;">Sign In Here &rarr;</a>
         </div>
     </div>
 </asp:Content>

@@ -101,7 +101,7 @@
                             user@example.com
                         </div>
                         <small class="text-muted d-block mt-1" style="font-size: 0.78rem;">
-                            Code is valid for <b>15 minutes</b>. Please check your inbox and spam folder.
+                            Code is valid for <b>5 minutes</b>. Please check your inbox and spam folder.
                         </small>
                     </div>
 

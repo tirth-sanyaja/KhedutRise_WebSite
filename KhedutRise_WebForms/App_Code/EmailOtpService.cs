@@ -524,5 +524,90 @@ namespace KhedutRise
             int res;
             return int.TryParse(val, out res) ? res : defaultVal;
         }
+
+        // Returns remaining cooldown seconds (0 if ready to send)
+        public static int GetCooldownRemaining(string email, string purpose)
+        {
+            string cleanEmail = (email ?? "").Trim().ToLower();
+            if (string.IsNullOrEmpty(cleanEmail)) return 0;
+
+            int cooldownSec = GetConfigInt("OtpCooldownSeconds", DEFAULT_COOLDOWN_SECONDS);
+            string coolSql = @"SELECT TOP 1 OTPCreatedAt FROM UserOTPs 
+                               WHERE LOWER(Email) = @Email AND OTPPurpose = @Purpose 
+                               ORDER BY OTPCreatedAt DESC";
+            DataTable dtCool = DbHelper.ExecuteQuery(coolSql, new SqlParameter[]
+            {
+                new SqlParameter("@Email", cleanEmail),
+                new SqlParameter("@Purpose", purpose ?? "REGISTER")
+            });
+
+            if (dtCool != null && dtCool.Rows.Count > 0)
+            {
+                DateTime created = Convert.ToDateTime(dtCool.Rows[0]["OTPCreatedAt"]);
+                double elapsed = (DateTime.Now - created).TotalSeconds;
+                if (elapsed < cooldownSec && elapsed >= 0)
+                {
+                    return Math.Max(1, cooldownSec - (int)elapsed);
+                }
+            }
+            return 0;
+        }
+
+        // Reuses an unexpired unused OTP dispatched within the active registration window and attaches
+        // the latest serialized PendingRegistration payload so users aren't hit by a cooldown error or duplicate email.
+        public static bool HasRecentActiveOtp(string email, string purpose, out int cooldownRemaining, string registrationPayload = null)
+        {
+            cooldownRemaining = 0;
+            string cleanEmail = (email ?? "").Trim().ToLower();
+            if (string.IsNullOrEmpty(cleanEmail)) return false;
+
+            string sql = @"SELECT TOP 1 OTPId, OTPCreatedAt, OTPExpiry FROM UserOTPs
+                           WHERE LOWER(Email) = @Email AND OTPPurpose = @Purpose AND IsUsed = 0 AND OTPExpiry > GETDATE()
+                           ORDER BY OTPCreatedAt DESC";
+            DataTable dt = DbHelper.ExecuteQuery(sql, new SqlParameter[]
+            {
+                new SqlParameter("@Email", cleanEmail),
+                new SqlParameter("@Purpose", purpose ?? "REGISTER")
+            });
+
+            if (dt == null || dt.Rows.Count == 0) return false;
+
+            int otpId = Convert.ToInt32(dt.Rows[0]["OTPId"]);
+            DateTime created = Convert.ToDateTime(dt.Rows[0]["OTPCreatedAt"]);
+            int cooldownSec = GetConfigInt("OtpCooldownSeconds", DEFAULT_COOLDOWN_SECONDS);
+            double elapsed = (DateTime.Now - created).TotalSeconds;
+
+            if (elapsed >= 0 && elapsed < Math.Max(cooldownSec, 120))
+            {
+                cooldownRemaining = elapsed < cooldownSec ? Math.Max(1, cooldownSec - (int)elapsed) : 0;
+                if (!string.IsNullOrEmpty(registrationPayload))
+                {
+                    DbHelper.ExecuteNonQuery(
+                        "UPDATE UserOTPs SET GatewayResponse = @Payload WHERE OTPId = @Id",
+                        new SqlParameter[] { new SqlParameter("@Payload", registrationPayload), new SqlParameter("@Id", otpId) });
+                }
+                return true;
+            }
+            return false;
+        }
+
+        public static bool IsSafeLocalReturnUrl(string returnUrl)
+        {
+            if (string.IsNullOrWhiteSpace(returnUrl)) return false;
+            string trimmed = returnUrl.Trim();
+            if (trimmed.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                trimmed.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ||
+                trimmed.StartsWith("//") ||
+                trimmed.StartsWith("\\\\"))
+            {
+                return false;
+            }
+            string lower = trimmed.ToLowerInvariant();
+            if (lower.Contains("login.aspx") || lower.Contains("verifyotp.aspx") || lower.Contains("forgotpassword.aspx") || lower.Contains("selectrole.aspx"))
+            {
+                return false;
+            }
+            return true;
+        }
     }
 }

@@ -255,7 +255,7 @@ namespace KhedutRise
                             "Email Address Successfully Verified",
                             "Your KhedutRise account email address was successfully updated and verified to <strong>" + newEmail + "</strong>.",
                             "Visit Portal",
-                            "https://khedutrise.com",
+                            EmailService.BuildAppUrl("ProfileSettings.aspx"),
                             out notifErr);
                     }
                     catch { }

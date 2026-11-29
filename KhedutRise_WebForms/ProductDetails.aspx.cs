@@ -142,7 +142,7 @@ namespace KhedutRise
                             "Your Order Has Been Placed Successfully",
                             "Your crop purchase order <strong>#" + orderId + "</strong> for <strong>" + requestedQty.ToString("0.##") + " Quintal</strong> has been confirmed in the KhedutRise escrow system. Delivery destination: " + System.Web.HttpUtility.HtmlEncode(address) + ".",
                             "View Order Details",
-                            "https://khedutrise.com/OrderDetails.aspx?id=" + orderId,
+                            EmailService.BuildAppUrl("OrderDetails.aspx?id=" + orderId),
                             out emailErr);
                     }
                     catch { }

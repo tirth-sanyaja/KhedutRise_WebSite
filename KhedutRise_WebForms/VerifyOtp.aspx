@@ -9,7 +9,7 @@
                     <i class="bi bi-shield-lock-fill fs-2" style="color: #0b6028;"></i>
                 </div>
                 <h4 class="fw-bold mb-1">Email Verification</h4>
-                <p class="small text-white-50 mb-0">Two-Step Security Authentication</p>
+                <p class="small text-white-50 mb-0">Step 2 of 2 &bull; Two-Step Security Authentication</p>
             </div>
 
             <!-- Body Content -->

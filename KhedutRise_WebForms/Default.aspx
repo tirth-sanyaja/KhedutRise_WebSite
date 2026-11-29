@@ -28,7 +28,7 @@
                     <span data-en="Empowering Gujarat's Agricultural Ecosystem" data-gu="ગુજરાતના કૃષિ ઇકોસિસ્ટમને સશક્ત બનાવો">Empowering Gujarat's Agricultural Ecosystem</span>
                 </h3>
                 <p class="text-secondary mx-auto mb-0" style="max-width: 720px; font-size: 0.98rem; line-height: 1.6;">
-                    <strong>KhedutRise</strong> is a dedicated digital agri-commerce platform designed to connect farmers directly with wholesale buyers, transparent APMC market prices, farm machinery rentals, and verified agricultural land &mdash; ensuring fair pricing, zero middleman exploitation, and digital prosperity for every khedut.
+                    <strong>KhedutRise</strong> is a dedicated digital agri-commerce platform designed to connect farmers directly with wholesale buyers, transparent APMC market prices, farm machinery rentals, and verified agricultural land &mdash; ensuring fair pricing, zero middleman exploitation, and digital prosperity for every farmer.
                 </p>
             </div>
 
