@@ -1,4 +1,4 @@
-<%@ Page Title="Choose Workspace" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="SelectRole.aspx.cs" Inherits="KhedutRise.SelectRole" %>
+﻿<%@ Page Title="Choose Workspace" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="SelectRole.aspx.cs" Inherits="KhedutRise.SelectRole" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
     <!-- Role Selection Screen -->
@@ -12,8 +12,8 @@
         <% } %>
 
         <div class="text-center mb-5">
-            <h2 class="fw-bold mb-2 text-dark" style="font-size: 2.2rem;">How would you like to use <span class="brand-khedut">Khedut</span><span class="brand-rise">Rise</span>?</h2>
-            <p class="text-secondary" style="font-size: 1.05rem;">Choose your customized workspace configuration to proceed onboarding.</p>
+            <h2 class="fw-bold mb-2 text-dark" style="font-size: 2.2rem;"><span data-en="How would you like to use" data-gu="તમે કઈ રીતે ઉપયોગ કરવા માંગો છો">How would you like to use</span> <span class="brand-khedut">Khedut</span><span class="brand-rise">Rise</span>?</h2>
+            <p class="text-secondary" style="font-size: 1.05rem;"><span data-en="Choose your customized workspace configuration to proceed onboarding." data-gu="નોંધણી આગળ વધારવા તમારી ભૂમિકા પસંદ કરો.">Choose your customized workspace configuration to proceed onboarding.</span></p>
         </div>
 
         <div class="row g-4 justify-content-center">
@@ -29,7 +29,7 @@
                         <li class="fw-bold text-dark">• Land Listings & Tractor Bookings</li>
                     </ul>
                     <div class="mt-auto">
-                        <a href="RegisterFarmer.aspx" class="btn w-100 py-2 fw-bold text-white shadow-sm" style="background-color: #0b6028; border-radius: 6px; font-size: 0.95rem;">Register as Farmer</a>
+                        <a href="RegisterFarmer.aspx" class="btn w-100 py-2 fw-bold text-white shadow-sm" style="background-color: #0b6028; border-radius: 6px; font-size: 0.95rem;"><span data-en="Register as Farmer" data-gu="ખેડૂત તરીકે નોંધો">Register as Farmer</span></a>
                     </div>
                 </div>
             </div>
@@ -46,7 +46,7 @@
                         <li class="fw-bold text-dark">• Direct Farmers Chat Integration</li>
                     </ul>
                     <div class="mt-auto">
-                        <a href="RegisterBuyer.aspx" class="btn w-100 py-2 fw-bold text-white shadow-sm" style="background-color: #0b6028; border-radius: 6px; font-size: 0.95rem;">Register as Buyer</a>
+                        <a href="RegisterBuyer.aspx" class="btn w-100 py-2 fw-bold text-white shadow-sm" style="background-color: #0b6028; border-radius: 6px; font-size: 0.95rem;"><span data-en="Register as Buyer" data-gu="ખરીદ તરીકે નોંધો">Register as Buyer</span></a>
                     </div>
                 </div>
             </div>
@@ -63,7 +63,7 @@
                         <li class="fw-bold text-dark">• Verified Payouts & Earnings Log</li>
                     </ul>
                     <div class="mt-auto">
-                        <a href="RegisterOperator.aspx" class="btn w-100 py-2 fw-bold text-white shadow-sm" style="background-color: #ff0000; border-radius: 6px; font-size: 0.95rem;">Register as Operator</a>
+                        <a href="RegisterOperator.aspx" class="btn w-100 py-2 fw-bold text-white shadow-sm" style="background-color: #ff0000; border-radius: 6px; font-size: 0.95rem;"><span data-en="Register as Operator" data-gu="ઓપરેટર તરીકે નોંધો">Register as Operator</span></a>
                     </div>
                 </div>
             </div>

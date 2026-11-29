@@ -1,4 +1,4 @@
-<%@ Page Title="Sign In" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Login.aspx.cs" Inherits="KhedutRise.Login" EnableEventValidation="false" %>
+﻿<%@ Page Title="Sign In" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Login.aspx.cs" Inherits="KhedutRise.Login" EnableEventValidation="false" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
     <!-- Premium KhedutRise Sign In Screen -->
@@ -34,7 +34,7 @@
                 <div class="card border-0 rounded-4 overflow-hidden position-relative text-white shadow-sm h-100" style="min-height: 520px; background: linear-gradient(to bottom, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.85) 100%), url('Images/hero_farmer.jpg') center/cover no-repeat;">
                     <div class="p-4 p-lg-5 mt-auto" style="text-shadow: 0 2px 8px rgba(0,0,0,0.7);">
                         <span class="badge bg-success mb-2 px-3 py-1">KhedutRise Portal</span>
-                        <h3 class="fw-bold mb-1 fs-2">Welcome Back</h3>
+                        <h3 class="fw-bold mb-1 fs-2"><span data-en="Welcome Back" data-gu="પાછા આવ્યા!">Welcome Back</span></h3>
                         <p class="small text-white-50 mb-3">Sign in securely to your KhedutRise account to access live APMC mandi rates, direct harvest contracts, tractor rentals, and escrow protection.</p>
                         <hr class="border-light opacity-50 my-3" />
                         <span class="small text-white-50"><i class="bi bi-shield-check me-1 text-success"></i> Secure Role-Based Authentication</span>
@@ -46,7 +46,7 @@
             <div class="col-lg-5 col-md-6">
                 <div class="card p-4 p-md-5 login-card h-100 d-flex flex-column">
                     <div class="mb-4">
-                        <small class="text-muted fw-bold" style="font-size: 0.75rem; letter-spacing: 0.5px;">ACCOUNT SIGN IN</small>
+                        <small class="text-muted fw-bold" style="font-size: 0.75rem; letter-spacing: 0.5px;"><span data-en="ACCOUNT SIGN IN" data-gu="એકાઉન્ટ સાઇન ઇન">ACCOUNT SIGN IN</span></small>
                         <h3 class="fw-bold mt-1 text-dark" style="font-size: 1.85rem;">Sign In to <span class="brand-khedut">Khedut</span><span class="brand-rise">Rise</span></h3>
                         <p class="small text-muted mb-0">Enter your registered email and password to access your dashboard.</p>
                     </div>
@@ -57,7 +57,7 @@
                     <!-- LOGIN CREDENTIALS FORM -->
                     <div class="mb-3">
                         <label class="form-label fw-semibold small" style="color: #0b6028;">
-                            REGISTERED EMAIL ADDRESS <span class="text-danger">*</span>
+                            <span data-en="REGISTERED EMAIL ADDRESS" data-gu="નોંધાયેલ ઇ-મેઇલ">REGISTERED EMAIL ADDRESS</span> <span class="text-danger">*</span>
                         </label>
                         <div class="input-group">
                             <span class="input-group-text bg-light text-success border-end-0"><i class="bi bi-envelope-fill"></i></span>
@@ -76,7 +76,7 @@
                     <div class="mb-3">
                         <div class="d-flex justify-content-between align-items-center mb-1">
                             <label class="form-label fw-semibold small mb-0" style="color: #0b6028;">
-                                PASSWORD <span class="text-danger">*</span>
+                                <span data-en="PASSWORD" data-gu="પાસવર્ડ">PASSWORD</span> <span class="text-danger">*</span>
                             </label>
                             <a href="ForgotPassword.aspx" class="text-decoration-none small fw-semibold" style="color: #0b6028; font-size: 0.82rem;">
                                 Forgot Password?
@@ -101,7 +101,7 @@
                         <div class="form-check">
                             <asp:CheckBox ID="chkRememberMe" runat="server" CssClass="form-check-input" />
                             <label class="form-check-label small text-muted user-select-none" for="<%= chkRememberMe.ClientID %>">
-                                Remember my email on this device
+                                <span data-en="Remember my email on this device" data-gu="આ ઉપકરણ પર ઇ-મેઇલ યાદ રાખો">Remember my email on this device</span>
                             </label>
                         </div>
                     </div>
@@ -116,7 +116,7 @@
 
                     <!-- Footer Links -->
                     <div class="text-center mt-auto pt-3 border-top small">
-                        <span class="text-muted">Don't have an account yet? </span>
+                        <span class="text-muted"><span data-en="Don't have an account yet? " data-gu="હજી ખાતું નથી? ">Don't have an account yet? </span></span>
                         <a href="SelectRole.aspx" class="fw-bold text-decoration-none" style="color: #0b6028;">
                             Register as Farmer, Buyer or Operator &rarr;
                         </a>

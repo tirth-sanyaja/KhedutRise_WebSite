@@ -542,6 +542,35 @@ footer {
             font-size: 0.85rem !important;
         }
     
+
+        /* ===== Language Toggle Button Styles ===== */
+        .kr-lang-toggle {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            background: #f0fdf4;
+            border: 1.5px solid #bbf7d0;
+            border-radius: 20px;
+            padding: 2px 4px;
+            flex-shrink: 0;
+        }
+        .kr-lang-btn {
+            background: transparent;
+            border: none;
+            border-radius: 16px;
+            padding: 3px 10px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #6b7280;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+            line-height: 1.4;
+        }
+        .kr-lang-btn.active, .kr-lang-btn:hover {
+            background: #0b6028;
+            color: #ffffff;
+        }
         /* Enhanced Responsive Design & Soft Placeholder Styling */
         ::placeholder, .form-control::placeholder {
             color: #9ca3af !important;
@@ -761,6 +790,44 @@ footer {
                     window.location.href = 'SelectRole.aspx?msg=register_required';
                 }
             }, true);
+        })();
+    </script>
+    <!-- KhedutRise Bilingual Language Toggle (EN / Gujarati) -->
+    <script>
+        (function() {
+            // Apply translations on every page using data-en and data-gu attributes
+            function krApplyLang(lang) {
+                document.querySelectorAll('[data-en]').forEach(function(el) {
+                    var txt = el.getAttribute('data-' + lang) || el.getAttribute('data-en');
+                    if (el.tagName === 'INPUT' && (el.type === 'submit' || el.type === 'button')) {
+                        el.value = txt;
+                    } else if (el.tagName === 'INPUT' && el.placeholder !== undefined && el.hasAttribute('data-ph-' + lang)) {
+                        el.placeholder = el.getAttribute('data-ph-' + lang) || el.getAttribute('data-ph-en') || el.placeholder;
+                    } else {
+                        el.textContent = txt;
+                    }
+                });
+                // Update toggle button active states
+                var btnEn = document.getElementById('btnLangEn');
+                var btnGu = document.getElementById('btnLangGu');
+                if (btnEn && btnGu) {
+                    btnEn.classList.toggle('active', lang === 'en');
+                    btnGu.classList.toggle('active', lang === 'gu');
+                }
+                // Store preference
+                try { localStorage.setItem('krLang', lang); } catch(e) {}
+            }
+
+            window.krSetLang = function(lang) {
+                krApplyLang(lang);
+            };
+
+            // Auto-apply saved language on every page load
+            document.addEventListener('DOMContentLoaded', function() {
+                var saved = 'en';
+                try { saved = localStorage.getItem('krLang') || 'en'; } catch(e) {}
+                krApplyLang(saved);
+            });
         })();
     </script>
 </body>

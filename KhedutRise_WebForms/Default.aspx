@@ -1,17 +1,17 @@
-<%@ Page Title="Empowering Farmers" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Default.aspx.cs" Inherits="KhedutRise.Default" %>
+﻿<%@ Page Title="Empowering Farmers" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Default.aspx.cs" Inherits="KhedutRise.Default" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
     <!-- HERO SECTION -->
     <section class="position-relative text-white py-5" style="background: url('Images/hero_farmer.jpg') center/cover no-repeat; min-height: 520px; display: flex; align-items: center;">
         <div class="kr-page-container">
             <div class="col-lg-8" style="text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);">
-                <h1 class="display-3 fw-bold mb-3 text-white" style="letter-spacing: -0.5px;">Empowering Farmers.<br />Connecting Opportunities.</h1>
-                <p class="lead mb-4 fs-5 text-white" style="max-width: 650px; line-height: 1.5;">KhedutRise brings farmers, agricultural markets, products, land and essential services together in one connected platform.</p>
+                <h1 class="display-3 fw-bold mb-3 text-white" style="letter-spacing: -0.5px;"><span data-en="Empowering Farmers." data-gu="ખેડૂતોને સશક્ત બનાવો.">Empowering Farmers.</span><br /><span data-en="Connecting Opportunities." data-gu="તકો જોડો.">Connecting Opportunities.</span></h1>
+                <p class="lead mb-4 fs-5 text-white" style="max-width: 650px; line-height: 1.5;"><span data-en="KhedutRise brings farmers, agricultural markets, products, land and essential services together in one connected platform." data-gu="KhedutRise ખેડૂતો, કૃષિ બજારો, ઉત્પાદનો, જમીન અને આવશ્યક સેવાઓ એક જ પ્લેટફોર્મ પર જોડે છે.">KhedutRise brings farmers, agricultural markets, products, land and essential services together in one connected platform.</span></p>
                 
                 <!-- Action Buttons: Rounded Pill CTA buttons -->
                 <div class="d-flex flex-wrap gap-3">
-                    <a href="SelectRole.aspx" class="btn btn-kr-primary btn-lg px-4 shadow rounded-pill fw-bold" style="background-color: #0b6028 !important; border: none; padding: 0.65rem 2rem;">Get Started</a>
-                    <a href="Marketplace.aspx" class="btn btn-outline-light btn-lg px-4 shadow-sm fw-bold rounded-pill" style="border: 2px solid #ffffff; color: #ffffff; padding: 0.65rem 2rem;">Explore Marketplace</a>
+                    <a href="SelectRole.aspx" class="btn btn-kr-primary btn-lg px-4 shadow rounded-pill fw-bold" style="background-color: #0b6028 !important; border: none; padding: 0.65rem 2rem;"><span data-en="Get Started" data-gu="શરૂ કરો">Get Started</span></a>
+                    <a href="Marketplace.aspx" class="btn btn-outline-light btn-lg px-4 shadow-sm fw-bold rounded-pill" style="border: 2px solid #ffffff; color: #ffffff; padding: 0.65rem 2rem;"><span data-en="Explore Marketplace" data-gu="બજાર જુઓ">Explore Marketplace</span></a>
                 </div>
             </div>
         </div>
@@ -23,10 +23,9 @@
             <!-- About KhedutRise Introduction -->
             <div class="text-center mb-4">
                 <span class="badge px-3 py-1 rounded-pill fw-bold text-uppercase mb-2" style="background-color: #ecfdf5; color: #0b6028; font-size: 0.8rem; letter-spacing: 0.5px; border: 1px solid #a7f3d0;">
-                    <i class="bi bi-patch-check-fill me-1"></i> About KhedutRise &bull; ગુજરાતનું પોતાનું ડિજિટલ એગ્રી પ્લેટફોર્મ
-                </span>
+                    <i class="bi bi-patch-check-fill me-1"></i><span data-en="About KhedutRise &bull; Gujarat&apos;s Digital Agri Platform" data-gu="KhedutRise વિશે &bull; ગુજરાતનું ડિજિટલ એગ્રી પ્લેટફોર્મ">About KhedutRise &bull; Gujarat&apos;s Digital Agri Platform</span></span>
                 <h3 class="fw-bold text-dark mt-1 mb-2" style="font-size: 1.85rem; letter-spacing: -0.5px;">
-                    Empowering Gujarat's Agricultural Ecosystem
+                    <span data-en="Empowering Gujarat's Agricultural Ecosystem" data-gu="ગુજરાતના કૃષિ ઇકોસિસ્ટમને સશક્ત બનાવો">Empowering Gujarat's Agricultural Ecosystem</span>
                 </h3>
                 <p class="text-secondary mx-auto mb-0" style="max-width: 720px; font-size: 0.98rem; line-height: 1.6;">
                     <strong>KhedutRise</strong> is a dedicated digital agri-commerce platform designed to connect farmers directly with wholesale buyers, transparent APMC market prices, farm machinery rentals, and verified agricultural land &mdash; ensuring fair pricing, zero middleman exploitation, and digital prosperity for every khedut.
@@ -120,7 +119,7 @@
                         <div class="d-flex gap-3 mb-3">
                             <img src="Images/apmc_yard.jpg" class="rounded-3 object-fit-cover shadow-sm" style="width: 120px; height: 90px; flex-shrink: 0;" alt="Live APMC Rates" />
                             <div>
-                                <h5 class="fw-bold mb-1 text-dark">Live APMC Rates</h5>
+                                <h5 class="fw-bold mb-1 text-dark"><span data-en="Live APMC Rates" data-gu="લાઈવ APMC ભાવ">Live APMC Rates</span></h5>
                                 <p class="text-muted small mb-0" style="line-height: 1.4;">Real-time market rates from Gujarat yards.</p>
                             </div>
                         </div>
@@ -134,7 +133,7 @@
                         <div class="d-flex gap-3 mb-3">
                             <img src="Images/groundnut.jpg" class="rounded-3 object-fit-cover shadow-sm" style="width: 120px; height: 90px; flex-shrink: 0;" alt="Farmer Marketplace" />
                             <div>
-                                <h5 class="fw-bold mb-1 text-dark">Farmer Marketplace</h5>
+                                <h5 class="fw-bold mb-1 text-dark"><span data-en="Farmer Marketplace" data-gu="ખેડૂત બજાર">Farmer Marketplace</span></h5>
                                 <p class="text-muted small mb-0" style="line-height: 1.4;">Direct trade platform for cotton, groundnut & seeds.</p>
                             </div>
                         </div>
