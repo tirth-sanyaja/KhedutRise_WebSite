@@ -25,6 +25,18 @@
             border-color: #10b981;
             box-shadow: 0 0 0 0.2rem rgba(16, 185, 129, 0.15);
         }
+        .kr-remember-chk {
+            display: inline-flex;
+            align-items: center;
+            margin: 0;
+        }
+        .kr-remember-chk input[type="checkbox"] {
+            width: 1rem;
+            height: 1rem;
+            margin: 0;
+            cursor: pointer;
+            accent-color: #0b6028;
+        }
     </style>
 
     <div class="kr-page-container py-5">
@@ -98,9 +110,9 @@
 
                     <!-- Remember Me Option -->
                     <div class="mb-4 d-flex justify-content-between align-items-center">
-                        <div class="form-check">
-                            <asp:CheckBox ID="chkRememberMe" runat="server" CssClass="form-check-input" />
-                            <label class="form-check-label small text-muted user-select-none" for="<%= chkRememberMe.ClientID %>">
+                        <div class="d-flex align-items-center gap-2">
+                            <asp:CheckBox ID="chkRememberMe" runat="server" CssClass="kr-remember-chk" />
+                            <label class="form-check-label small text-muted user-select-none mb-0" style="cursor: pointer;" for="<%= chkRememberMe.ClientID %>">
                                 <span data-en="Remember my email on this device" data-gu="આ ઉપકરણ પર ઇ-મેઇલ યાદ રાખો">Remember my email on this device</span>
                             </label>
                         </div>

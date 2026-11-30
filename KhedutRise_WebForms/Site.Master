@@ -672,7 +672,7 @@ footer {
                     <div class="kr-nav-right">
                         <div class="kr-lang-toggle" id="krLangToggle" role="group" aria-label="Language switcher">
                             <button class="kr-lang-btn active" id="btnLangEn" onclick="krSetLang('en')" type="button" title="Switch to English">EN</button>
-                            <button class="kr-lang-btn" id="btnLangGu" onclick="krSetLang('gu')" type="button" title="ગુજરાતીમાં બદલો">ગુ</button>
+                            <button class="kr-lang-btn" id="btnLangGu" onclick="krSetLang('gu')" type="button" title="ગુજરાતીમાં બદલો">ગુજ</button>
                         </div>
                         <asp:PlaceHolder ID="phNavAuth" runat="server"></asp:PlaceHolder>
                         <asp:PlaceHolder ID="phUserIcons" runat="server"></asp:PlaceHolder>
